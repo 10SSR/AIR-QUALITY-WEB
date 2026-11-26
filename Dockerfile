@@ -22,6 +22,7 @@ COPY . .
 # Set environment variables for build time
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV NODE_ENV=production
+ENV BUILD_TARGET=docker
 
 RUN npm run build
 

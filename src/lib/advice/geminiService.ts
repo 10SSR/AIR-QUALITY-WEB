@@ -21,16 +21,13 @@ export interface AdviceResult {
 }
 
 export class GeminiService {
-  private client: GoogleGenAI | null = null;
-  private modelName: string;
-
-  constructor() {
+  private getClientAndModel(): { client: GoogleGenAI | null; modelName: string } {
     const apiKey = process.env.GEMINI_API_KEY;
-    this.modelName = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
-
+    const modelName = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
     if (apiKey && apiKey.trim() !== '') {
-      this.client = new GoogleGenAI({ apiKey });
+      return { client: new GoogleGenAI({ apiKey }), modelName };
     }
+    return { client: null, modelName };
   }
 
   async getPersonalizedAdvice(
@@ -38,8 +35,10 @@ export class GeminiService {
     profile: HouseholdProfile,
     language: 'en' | 'hi' = 'en'
   ): Promise<AdviceResult> {
+    const { client, modelName } = this.getClientAndModel();
+
     // If no client / key, immediately use verified rule-based engine
-    if (!this.client) {
+    if (!client) {
       const fallbackAdvice = generateRuleBasedAdvice(airSnapshot, profile, language);
       return {
         advice: fallbackAdvice,
@@ -61,8 +60,8 @@ export class GeminiService {
     // Try Gemini with structured responseSchema and Zod validation, retry once on failure
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
-        const response = await this.client.models.generateContent({
-          model: this.modelName,
+        const response = await client.models.generateContent({
+          model: modelName,
           contents: userPrompt,
           config: {
             systemInstruction: SAANS_SAATHI_SYSTEM_PROMPT,
@@ -152,7 +151,7 @@ export class GeminiService {
         return {
           advice: validated,
           source: 'gemini',
-          modelUsed: this.modelName,
+          modelUsed: modelName,
           isFallback: false,
         };
       } catch (err) {
@@ -183,7 +182,9 @@ export class GeminiService {
     profile: HouseholdProfile,
     language: 'en' | 'hi' = 'en'
   ): Promise<FollowUpResponse> {
-    if (!this.client) {
+    const { client, modelName } = this.getClientAndModel();
+
+    if (!client) {
       return {
         answer:
           language === 'hi'
@@ -200,8 +201,8 @@ export class GeminiService {
     const prompt = buildFollowUpPrompt(question, airSnapshot, profile, language);
 
     try {
-      const response = await this.client.models.generateContent({
-        model: this.modelName,
+      const response = await client.models.generateContent({
+        model: modelName,
         contents: prompt,
         config: {
           systemInstruction: SAANS_SAATHI_SYSTEM_PROMPT,

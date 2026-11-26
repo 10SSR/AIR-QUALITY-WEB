@@ -117,7 +117,9 @@ git clone <repo-url>
 cd "hawa  hawai"
 
 # Install dependencies
-npm install --legacy-peer-deps
+npm install
+# or
+npm ci
 
 # Configure environment variables
 cp .env.example .env.local
@@ -143,17 +145,39 @@ npm run dev
 
 ---
 
-## 6. Google Cloud Run Deployment
+## 6. Deployment
+
+### A. Vercel Deployment (Recommended for Web)
+
+SaansSaathi is optimized for zero-config Vercel deployment with standard Next.js App Router serverless execution.
+
+1. **Import Git Repository**:
+   - Push your code to GitHub / GitLab / Bitbucket.
+   - Go to [vercel.com](https://vercel.com), select **New Project**, and import the repository.
+   - Framework Preset will auto-detect as **Next.js**.
+
+2. **Configure Environment Variables** in Project Settings → Environment Variables:
+   - `GEMINI_API_KEY` (*Required*): Your Google Gemini API key.
+   - `GEMINI_MODEL` (*Optional*, defaults to `gemini-2.5-flash`).
+   - `OPENAQ_API_KEY` (*Optional*): For primary station-level PM2.5/PM10 readings.
+   - `DATA_GOV_IN_API_KEY` (*Optional*): For CPCB direct station data.
+   - `DEMO_MODE` (*Optional*, defaults to `false`).
+
+3. **Deploy**:
+   - Click **Deploy**. Vercel runs `npm install` and `npm run build` cleanly from `package-lock.json`.
+   - Missing build-time keys will not break the build because API clients are instantiated lazily at request time.
+
+### B. Google Cloud Run Deployment
 
 SaansSaathi includes an optimized multi-stage Dockerfile producing a minimal standalone container.
 
-### Step 1: Set Google Cloud Project
+#### Step 1: Set Google Cloud Project
 ```bash
 gcloud config set project YOUR_PROJECT_ID
 gcloud services enable run.googleapis.com artifactregistry.googleapis.com
 ```
 
-### Step 2: Build and Deploy to Cloud Run
+#### Step 2: Build and Deploy to Cloud Run
 ```bash
 # Build & Deploy in one command via Cloud Build
 gcloud run deploy saans-saathi \

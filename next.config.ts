@@ -1,7 +1,10 @@
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
-  output: 'standalone',
+  // Use standalone output for Docker / Cloud Run deployments, but avoid breaking Vercel builds
+  ...(process.env.BUILD_TARGET === 'docker' || process.env.OUTPUT_STANDALONE === 'true'
+    ? { output: 'standalone' as const }
+    : {}),
   reactStrictMode: true,
   poweredByHeader: false,
   async headers() {
