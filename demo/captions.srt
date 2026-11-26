@@ -1,0 +1,47 @@
+1
+00:00:00,000 --> 00:00:08,000
+SaansSaathi: Real-time, Personalised Air-Quality Guidance for Indian Families
+
+2
+00:00:08,000 --> 00:00:22,000
+All numbers come from live public APIs (OpenAQ / CPCB). The AI never invents AQI values.
+
+3
+00:00:22,000 --> 00:00:34,000
+Best time to step out: Algorithmic 2-hour lowest exposure window computed from hourly forecast.
+
+4
+00:00:34,000 --> 00:00:44,000
+Customising Household Profile: Young children, senior citizens, two-wheeler commute.
+
+5
+00:00:44,000 --> 00:00:52,000
+Pillar 1: Daily Routine & Commute — Explaining physiological "Why this works" and expected exposure impact.
+
+6
+00:00:52,000 --> 00:00:58,000
+Pillar 2: Indoor Air Defense — Purifier placement, wet mopping, and eliminating indoor incense hazards.
+
+7
+00:00:58,000 --> 00:01:04,000
+Pillar 3: Sustainable Community Actions — Public transit and zero waste-burning alternatives.
+
+8
+00:01:04,000 --> 00:01:16,000
+Switching City to Mumbai: Proving live non-hardcoded data with distinct coastal dispersion metrics.
+
+9
+00:01:16,000 --> 00:01:25,000
+Full Hindi Support: Instant bilingual toggle into natural, culturally fluent Devanagari Hindi.
+
+10
+00:01:25,000 --> 00:01:31,000
+Grounded Follow-up: Answering sensitive health questions anchored strictly on verified live data.
+
+11
+00:01:31,000 --> 00:01:34,000
+Graceful Fallback: Deterministic rule engine activates if AI is unavailable. The app is always useful.
+
+12
+00:01:34,000 --> 00:01:37,160
+Tested, Accessible (WCAG 2.2 AA), Containerized for Google Cloud Run. Built for Indian lungs.

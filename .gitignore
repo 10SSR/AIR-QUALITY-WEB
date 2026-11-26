@@ -32,6 +32,9 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
+# demo
+/demo/raw_recordings/
+
 # local env files (do not commit secrets)
 .env*.local
 
