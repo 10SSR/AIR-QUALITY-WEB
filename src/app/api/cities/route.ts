@@ -1,0 +1,28 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { z } from 'zod';
+import { airQualityService } from '@/lib/providers';
+import { checkRateLimit, getClientIp } from '@/lib/security/rateLimit';
+
+export async function GET(req: NextRequest) {
+  const ip = getClientIp(req);
+  const limit = checkRateLimit(ip, 60, 60 * 1000);
+
+  if (!limit.allowed) {
+    return NextResponse.json({ error: 'Rate limit exceeded' }, { status: 429 });
+  }
+
+  const url = new URL(req.url);
+  const query = url.searchParams.get('q');
+
+  if (!query || query.trim().length < 2) {
+    return NextResponse.json({ results: [] });
+  }
+
+  try {
+    const sanitizedQuery = query.trim().slice(0, 50);
+    const results = await airQualityService.searchCities(sanitizedQuery);
+    return NextResponse.json({ results });
+  } catch (err) {
+    return NextResponse.json({ error: 'Failed to search cities' }, { status: 500 });
+  }
+}
