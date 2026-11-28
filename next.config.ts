@@ -1,22 +1,5 @@
 import type { NextConfig } from 'next';
 
-const isProd = process.env.NODE_ENV === 'production';
-
-const cspDirectives = [
-  "default-src 'self'",
-  isProd
-    ? "script-src 'self' 'unsafe-inline'"
-    : "script-src 'self' 'unsafe-eval' 'unsafe-inline'",
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: https:",
-  "font-src 'self' data:",
-  "connect-src 'self' https://api.openaq.org https://api.data.gov.in https://air-quality-api.open-meteo.com https://api.open-meteo.com https://geocoding-api.open-meteo.com https://generativelanguage.googleapis.com",
-  "frame-ancestors 'none'",
-  "base-uri 'self'",
-  "form-action 'self'",
-  ...(isProd ? ['upgrade-insecure-requests'] : []),
-].join('; ');
-
 const nextConfig: NextConfig = {
   // Use standalone output for Docker / Cloud Run deployments, but avoid breaking Vercel builds
   ...(process.env.BUILD_TARGET === 'docker' || process.env.OUTPUT_STANDALONE === 'true'
@@ -32,10 +15,6 @@ const nextConfig: NextConfig = {
           {
             key: 'X-DNS-Prefetch-Control',
             value: 'on',
-          },
-          {
-            key: 'Strict-Transport-Security',
-            value: 'max-age=63072000; includeSubDomains; preload',
           },
           {
             key: 'X-XSS-Protection',
@@ -58,16 +37,16 @@ const nextConfig: NextConfig = {
             value: 'camera=(), microphone=(), geolocation=(self)',
           },
           {
-            key: 'Cross-Origin-Opener-Policy',
-            value: 'same-origin',
-          },
-          {
-            key: 'Cross-Origin-Resource-Policy',
-            value: 'same-origin',
-          },
-          {
             key: 'Content-Security-Policy',
-            value: cspDirectives,
+            value: [
+              "default-src 'self'",
+              "script-src 'self' 'unsafe-eval' 'unsafe-inline'",
+              "style-src 'self' 'unsafe-inline'",
+              "img-src 'self' data: https:",
+              "font-src 'self' data:",
+              "connect-src 'self' ws: wss: https: http:",
+              "frame-ancestors 'none'",
+            ].join('; '),
           },
         ],
       },
