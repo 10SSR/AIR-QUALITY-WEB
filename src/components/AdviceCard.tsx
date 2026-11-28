@@ -12,6 +12,7 @@ interface AdviceCardProps {
   impactLabel: string;
   timeLabel?: string;
   index: number;
+  lang?: 'en' | 'hi';
 }
 
 export const AdviceCard: React.FC<AdviceCardProps> = ({
@@ -22,11 +23,16 @@ export const AdviceCard: React.FC<AdviceCardProps> = ({
   whyLabel,
   impactLabel,
   index,
+  lang,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
+  const panelId = `advice-panel-${index}`;
 
   return (
-    <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm transition hover:border-slate-300 dark:hover:border-slate-700">
+    <div
+      className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm transition hover:border-slate-300 dark:hover:border-slate-700"
+      lang={lang === 'hi' ? 'hi' : undefined}
+    >
       <div className="p-4">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-start gap-3">
@@ -47,16 +53,22 @@ export const AdviceCard: React.FC<AdviceCardProps> = ({
 
           <button
             onClick={() => setIsOpen(!isOpen)}
-            className="flex-shrink-0 p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="flex-shrink-0 p-2 min-w-[36px] min-h-[36px] flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
             aria-expanded={isOpen}
+            aria-controls={panelId}
             aria-label={`${isOpen ? 'Hide' : 'Show'} scientific rationale for ${action}`}
           >
-            {isOpen ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
+            {isOpen ? <ChevronUp className="w-5 h-5" aria-hidden="true" /> : <ChevronDown className="w-5 h-5" aria-hidden="true" />}
           </button>
         </div>
 
         {isOpen && (
-          <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800/80 space-y-3 text-xs animate-in fade-in duration-200">
+          <div
+            id={panelId}
+            role="region"
+            aria-label={`Rationale for ${action}`}
+            className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800/80 space-y-3 text-xs animate-in fade-in duration-200"
+          >
             <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
               <div className="flex items-center gap-1.5 font-bold text-slate-700 dark:text-slate-300 mb-1">
                 <HelpCircle className="w-3.5 h-3.5 text-blue-500" aria-hidden="true" />

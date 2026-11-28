@@ -13,11 +13,15 @@ export const BestWindowCard: React.FC<BestWindowCardProps> = ({
   windowData,
   title,
   subtitle,
+  lang,
 }) => {
   if (!windowData) return null;
 
   return (
-    <div className="rounded-2xl border border-indigo-200 dark:border-indigo-900/50 bg-gradient-to-br from-indigo-50/70 via-white to-blue-50/50 dark:from-slate-900 dark:via-indigo-950/20 dark:to-slate-900 p-5 shadow-sm">
+    <div
+      className="rounded-2xl border border-indigo-200 dark:border-indigo-900/50 bg-gradient-to-br from-indigo-50/70 via-white to-blue-50/50 dark:from-slate-900 dark:via-indigo-950/20 dark:to-slate-900 p-5 shadow-sm"
+      lang={lang === 'hi' ? 'hi' : undefined}
+    >
       <div className="flex items-start justify-between gap-4">
         <div className="flex items-center gap-3">
           <div className="p-2.5 rounded-xl bg-indigo-600 text-white shadow-sm">

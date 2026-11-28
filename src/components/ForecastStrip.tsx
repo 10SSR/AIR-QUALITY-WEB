@@ -19,7 +19,7 @@ export const ForecastStrip: React.FC<ForecastStripProps> = ({ forecasts, title }
       </h3>
 
       <div
-        className="flex gap-2.5 overflow-x-auto pb-2 pt-1 scrollbar-thin scrollbar-thumb-slate-300 dark:scrollbar-thumb-slate-700"
+        className="flex gap-2.5 overflow-x-auto pb-2 pt-1 scrollbar-thin scrollbar-thumb-slate-300 dark:scrollbar-thumb-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded-xl"
         tabIndex={0}
         role="region"
         aria-label="24-hour hourly air quality forecast scrollable list"
@@ -34,7 +34,7 @@ export const ForecastStrip: React.FC<ForecastStripProps> = ({ forecasts, title }
           return (
             <div
               key={idx}
-              className={`flex-shrink-0 w-20 rounded-xl border p-2 text-center transition-transform hover:scale-105 ${theme.bg} ${theme.badgeBorder}`}
+              className={`flex-shrink-0 w-20 rounded-xl border p-2 text-center transition-transform hover:scale-105 motion-reduce:hover:scale-100 motion-reduce:transform-none ${theme.bg} ${theme.badgeBorder}`}
             >
               <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
                 {timeLabel}

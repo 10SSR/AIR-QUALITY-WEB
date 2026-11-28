@@ -109,12 +109,14 @@ test.describe('SaansSaathi Comprehensive E2E Journey', () => {
     await expect(page.getByText('Indoor Air Defense')).toBeVisible();
     await expect(page.getByText('Sustainable Community Actions')).toBeVisible();
 
-    // 4. Household Profile Modal Interaction
+    // 4. Household Profile Modal Interaction & Escape Key
     const profileBtn = page.getByRole('button', { name: /profile/i });
     if (await profileBtn.isVisible()) {
       await profileBtn.click();
       await expect(page.locator('#profile-modal-title')).toBeVisible();
-      await page.getByRole('button', { name: /close/i }).click();
+      // Test Escape key dismisses modal (WCAG 2.1 SC 2.1.2)
+      await page.keyboard.press('Escape');
+      await expect(page.locator('#profile-modal-title')).not.toBeVisible();
     }
 
     // 5. Grounded Follow-up Question
@@ -134,7 +136,7 @@ test.describe('SaansSaathi Comprehensive E2E Journey', () => {
 
     // 7. Accessibility Scan (WCAG 2.2 AA)
     const scan = await new AxeBuilder({ page })
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
       .analyze();
     expect(scan.violations).toEqual([]);
   });

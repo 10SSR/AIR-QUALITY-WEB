@@ -38,7 +38,7 @@ export function ObservationProvenance({
           }`}
         >
           <span
-            className={`w-2 h-2 rounded-full animate-pulse ${
+            className={`w-2 h-2 rounded-full animate-pulse motion-reduce:animate-none ${
               isModelled ? 'bg-amber-500' : 'bg-emerald-500'
             }`}
             aria-hidden="true"

@@ -87,7 +87,7 @@ export const AQIGauge: React.FC<AQIGaugeProps> = ({
               strokeDasharray="251.2"
               strokeDashoffset={strokeDashoffset}
               strokeLinecap="round"
-              className="transition-all duration-1000 ease-out"
+              className="transition-all duration-1000 ease-out motion-reduce:transition-none"
             />
           </svg>
 

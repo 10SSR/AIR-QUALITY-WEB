@@ -48,7 +48,7 @@ export function Navbar({
           {/* Language Switcher */}
           <button
             onClick={onToggleLanguage}
-            className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-xs font-bold hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center gap-1.5"
+            className="px-3 py-2 min-h-[40px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-xs font-bold hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
             aria-label={t.languageToggle}
           >
             <Globe2 className="w-4 h-4" aria-hidden="true" />
@@ -58,7 +58,7 @@ export function Navbar({
           {/* Profile Customizer Trigger */}
           <button
             onClick={onOpenProfile}
-            className="p-2 sm:px-3 sm:py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300 text-xs font-bold hover:bg-indigo-100 dark:hover:bg-indigo-900 transition flex items-center gap-1.5"
+            className="p-2 sm:px-3 sm:py-2 min-h-[40px] rounded-xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300 text-xs font-bold hover:bg-indigo-100 dark:hover:bg-indigo-900 transition flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
             aria-label={t.profileButton}
           >
             <SlidersHorizontal className="w-4 h-4" aria-hidden="true" />
@@ -68,7 +68,7 @@ export function Navbar({
           {/* Demo Mode Toggle */}
           <button
             onClick={onToggleDemo}
-            className={`px-2.5 py-1.5 rounded-xl text-xs font-bold transition border ${
+            className={`px-3 py-2 min-h-[40px] rounded-xl text-xs font-bold transition border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
               demoMode
                 ? 'bg-amber-100 text-amber-900 border-amber-300 dark:bg-amber-950/80 dark:text-amber-200 dark:border-amber-700'
                 : 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700'

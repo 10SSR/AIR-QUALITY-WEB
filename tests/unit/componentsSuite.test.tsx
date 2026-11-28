@@ -5,8 +5,10 @@ import { AdviceCard } from '@/components/AdviceCard';
 import { BestWindowCard } from '@/components/BestWindowCard';
 import { Navbar } from '@/components/Navbar';
 import { ObservationProvenance } from '@/components/ObservationProvenance';
+import { ProfileModal } from '@/components/ProfileModal';
 import { translations } from '@/lib/i18n/translations';
 import { AirSnapshot } from '@/types/air';
+import { HouseholdProfile } from '@/types/advice';
 
 describe('React UI Components (WCAG 2.2 AA & Interaction)', () => {
   const t = translations.en;
@@ -144,5 +146,41 @@ describe('React UI Components (WCAG 2.2 AA & Interaction)', () => {
     expect(screen.getByText(/Sector 62 Station/)).toBeInTheDocument();
     expect(screen.getByText(/5 min ago/)).toBeInTheDocument();
     expect(screen.getByText(t.live)).toBeInTheDocument();
+  });
+
+  it('renders ProfileModal and handles Escape key press to close', () => {
+    const onClose = vi.fn();
+    const onSave = vi.fn();
+    const mockProfile: HouseholdProfile = {
+      hasChildren: true,
+      hasInfants: false,
+      hasSeniors: false,
+      hasPregnant: false,
+      hasRespiratoryOrHeartCondition: false,
+      isAthleteOrOutdoorWorker: false,
+      isDailyCommuter: true,
+      isStudent: false,
+      commuteMode: 'metro',
+      hasAirPurifier: true,
+      purifierRoomSizeSqFt: 150,
+      hasBalconyOrPlants: false,
+      language: 'en',
+    };
+
+    render(
+      <ProfileModal
+        isOpen={true}
+        onClose={onClose}
+        profile={mockProfile}
+        onSave={onSave}
+        lang="en"
+      />
+    );
+
+    expect(screen.getByText(t.profileModalTitle)).toBeInTheDocument();
+
+    // Trigger Escape key
+    fireEvent.keyDown(window, { key: 'Escape', code: 'Escape' });
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

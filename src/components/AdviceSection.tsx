@@ -53,7 +53,7 @@ export function AdviceSection({
         <div className="flex items-center gap-2 print:hidden">
           <button
             onClick={() => window.print()}
-            className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-semibold flex items-center gap-1.5 transition"
+            className="p-2 min-h-[40px] rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-semibold flex items-center gap-1.5 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
             title={t.printPlan}
             aria-label={t.printPlan}
           >
@@ -62,7 +62,7 @@ export function AdviceSection({
           </button>
           <button
             onClick={onShare}
-            className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-semibold flex items-center gap-1.5 transition"
+            className="p-2 min-h-[40px] rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-semibold flex items-center gap-1.5 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
             title={t.shareSummary}
             aria-label={t.shareSummary}
           >
@@ -124,6 +124,7 @@ export function AdviceSection({
                   whyLabel={t.whyThisWorks}
                   impactLabel={t.expectedImpact}
                   timeLabel={t.bestTime}
+                  lang={lang}
                 />
               ))}
             </div>
@@ -147,6 +148,7 @@ export function AdviceSection({
                   impact={item.impact}
                   whyLabel={t.whyThisWorks}
                   impactLabel={t.expectedImpact}
+                  lang={lang}
                 />
               ))}
             </div>
@@ -170,6 +172,7 @@ export function AdviceSection({
                   impact={item.impact}
                   whyLabel={t.whyThisWorks}
                   impactLabel={t.expectedImpact}
+                  lang={lang}
                 />
               ))}
             </div>

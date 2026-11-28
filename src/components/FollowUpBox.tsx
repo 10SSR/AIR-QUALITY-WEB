@@ -55,32 +55,36 @@ export const FollowUpBox: React.FC<FollowUpBoxProps> = ({ airSnapshot, profile, 
   return (
     <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm">
       <div className="flex items-center gap-2 mb-3">
-        <Sparkles className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+        <Sparkles className="w-5 h-5 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
         <h3 className="text-base font-bold text-slate-900 dark:text-white">
           {t.askFollowUp}
         </h3>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-3">
+        <label htmlFor="followup-question" className="sr-only">
+          {t.askFollowUp}
+        </label>
         <div className="relative">
           <input
+            id="followup-question"
             type="text"
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
             placeholder={t.askPlaceholder}
             maxLength={300}
-            className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 px-4 py-3 pr-24 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 px-4 py-3 pr-24 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
           />
           <button
             type="submit"
             disabled={loading || !question.trim()}
-            className="absolute right-1.5 top-1.5 bottom-1.5 px-4 rounded-lg bg-indigo-600 text-white font-semibold text-xs hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5 transition"
+            className="absolute right-1.5 top-1.5 bottom-1.5 px-4 rounded-lg bg-indigo-600 text-white font-semibold text-xs hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
           >
             {loading ? (
               <span>...</span>
             ) : (
               <>
-                <Send className="w-3.5 h-3.5" />
+                <Send className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>{t.askButton}</span>
               </>
             )}
@@ -90,7 +94,7 @@ export const FollowUpBox: React.FC<FollowUpBoxProps> = ({ airSnapshot, profile, 
 
       {error && (
         <div className="mt-3 p-3 rounded-xl bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300 text-xs flex items-center gap-2">
-          <AlertTriangle className="w-4 h-4 flex-shrink-0" />
+          <AlertTriangle className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
           <span>{error}</span>
         </div>
       )}
