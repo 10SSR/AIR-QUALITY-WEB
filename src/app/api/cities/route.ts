@@ -7,7 +7,10 @@ export async function GET(req: NextRequest) {
   const limit = checkRateLimit(ip, 60, 60 * 1000);
 
   if (!limit.allowed) {
-    return NextResponse.json({ error: 'Rate limit exceeded' }, { status: 429 });
+    return NextResponse.json(
+      { error: 'Rate limit exceeded. Please wait a moment.' },
+      { status: 429, headers: { 'Retry-After': String(limit.resetInSec) } }
+    );
   }
 
   const url = new URL(req.url);

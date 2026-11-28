@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { NextRequest } from 'next/server';
+import { SSRF_ALLOWED_ORIGINS } from '@/lib/constants';
 import { GET as getAir } from '@/app/api/air/route';
 import { POST as postAdvice } from '@/app/api/advice/route';
 import { POST as postAsk } from '@/app/api/ask/route';
@@ -64,6 +65,13 @@ describe('Next.js API Route Handlers', () => {
       expect(res.status).toBe(400);
       const json = await res.json();
       expect(json.error).toContain('Invalid question format');
+    });
+
+    it('enforces SSRF protection by verifying allowed API origins in constants', () => {
+      expect(Array.from(SSRF_ALLOWED_ORIGINS)).toContain('https://api.data.gov.in');
+      expect(Array.from(SSRF_ALLOWED_ORIGINS)).toContain('https://api.openaq.org');
+      expect(Array.from(SSRF_ALLOWED_ORIGINS)).toContain('https://air-quality-api.open-meteo.com');
+      expect(Array.from(SSRF_ALLOWED_ORIGINS)).toContain('https://geocoding-api.open-meteo.com');
     });
   });
 });

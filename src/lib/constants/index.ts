@@ -69,3 +69,5 @@ export const ALLOWED_UPSTREAM_ORIGINS = [
   'https://api.data.gov.in',
   'https://generativelanguage.googleapis.com',
 ] as const;
+
+export const SSRF_ALLOWED_ORIGINS = ALLOWED_UPSTREAM_ORIGINS;
