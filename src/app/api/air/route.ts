@@ -4,8 +4,28 @@ import { airQualityService } from '@/lib/providers';
 import { checkRateLimit, getClientIp } from '@/lib/security/rateLimit';
 
 const QuerySchema = z.object({
-  lat: z.coerce.number().min(-90).max(90),
-  lon: z.coerce.number().min(-180).max(180),
+  lat: z
+    .string()
+    .min(1)
+    .transform((v, ctx) => {
+      const num = Number(v);
+      if (Number.isNaN(num) || num < -90 || num > 90) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Invalid latitude' });
+        return z.NEVER;
+      }
+      return num;
+    }),
+  lon: z
+    .string()
+    .min(1)
+    .transform((v, ctx) => {
+      const num = Number(v);
+      if (Number.isNaN(num) || num < -180 || num > 180) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Invalid longitude' });
+        return z.NEVER;
+      }
+      return num;
+    }),
   city: z.string().max(100).optional(),
   demo: z.enum(['true', 'false']).optional(),
 });

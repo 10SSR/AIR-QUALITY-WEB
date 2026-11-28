@@ -35,12 +35,16 @@ export async function fetchWithRetry(
 
       // If server returned 4xx (except 429), don't retry as it's a client error
       if (response.status >= 400 && response.status < 500 && response.status !== 429) {
-        throw new Error(`HTTP Error ${response.status}: ${response.statusText}`);
+        const clientErr = new Error(`HTTP Error ${response.status}: ${response.statusText}`);
+        throw Object.assign(clientErr, { noRetry: true });
       }
 
       throw new Error(`HTTP Error ${response.status}: ${response.statusText}`);
     } catch (err: unknown) {
       clearTimeout(timeoutId);
+      if (err instanceof Error && 'noRetry' in err) {
+        throw err;
+      }
       const isAbort = (err as { name?: string })?.name === 'AbortError';
       lastError = isAbort ? new Error(`Request timed out after ${timeoutMs}ms`) : (err as Error);
 

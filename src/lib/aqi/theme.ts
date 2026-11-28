@@ -73,3 +73,7 @@ export const AQI_THEME_MAP: Record<AQICategory, CategoryTheme> = {
     descriptionHi: 'स्वस्थ लोगों पर भी गंभीर असर और मरीजों पर जानलेवा प्रभाव। आपातकालीन स्तर।',
   },
 };
+
+export function getAQITheme(category: AQICategory) {
+  return AQI_THEME_MAP[category] ?? AQI_THEME_MAP.Moderate;
+}

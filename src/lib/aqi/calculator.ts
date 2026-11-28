@@ -77,6 +77,18 @@ export function getAQICategory(aqi: number): AQICategory {
   return 'Severe';
 }
 
+export function calculatePM25SubIndex(pm25: number): number {
+  return calculateSubIndex(pm25, PM25_BREAKPOINTS);
+}
+
+export function calculatePM10SubIndex(pm10: number): number {
+  return calculateSubIndex(pm10, PM10_BREAKPOINTS);
+}
+
+export function getDominantPollutant(pm25SubIndex: number, pm10SubIndex: number): 'PM2.5' | 'PM10' {
+  return pm25SubIndex >= pm10SubIndex ? 'PM2.5' : 'PM10';
+}
+
 export interface AQIResult {
   aqi: number;
   category: AQICategory;

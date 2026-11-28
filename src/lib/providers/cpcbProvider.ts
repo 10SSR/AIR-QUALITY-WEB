@@ -35,8 +35,14 @@ export class CPCBDataProvider implements AirDataProvider {
         cityQuery && (r.city?.toLowerCase().includes(cityQuery) || r.station?.toLowerCase().includes(cityQuery))
       ) || records[0];
 
-      const pm25 = Math.round(Number(matched.pollutant_id === 'PM2.5' ? matched.pollutant_avg : matched.pm25) || 120);
-      const pm10 = Math.round(Number(matched.pollutant_id === 'PM10' ? matched.pollutant_avg : matched.pm10) || 180);
+      const stationRecords = records.filter(
+        (r: { station?: string }) => matched.station && r.station === matched.station
+      );
+      const pm25Record = stationRecords.find((r: { pollutant_id?: string }) => r.pollutant_id === 'PM2.5');
+      const pm10Record = stationRecords.find((r: { pollutant_id?: string }) => r.pollutant_id === 'PM10');
+
+      const pm25 = Math.round(Number(pm25Record ? pm25Record.pollutant_avg : matched.pm25) || 120);
+      const pm10 = Math.round(Number(pm10Record ? pm10Record.pollutant_avg : matched.pm10) || 180);
 
       const aqiResult = calculateIndianAQI(pm25, pm10);
 
@@ -51,7 +57,13 @@ export class CPCBDataProvider implements AirDataProvider {
         dominantPollutant: aqiResult.dominantPollutant,
         source: 'CPCB CAAQMS (data.gov.in)',
         stationName: matched.station || `${matched.city || 'City'} Central Station`,
-        observedAt: matched.last_update ? new Date(matched.last_update).toISOString() : new Date().toISOString(),
+        observedAt: (() => {
+          if (matched.last_update) {
+            const d = new Date(matched.last_update);
+            if (!Number.isNaN(d.getTime())) return d.toISOString();
+          }
+          return new Date().toISOString();
+        })(),
         fetchedAt: new Date().toISOString(),
         forecastHourly: [],
       };
