@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { z } from 'zod';
 import { geminiService } from '@/lib/advice/geminiService';
 import { FollowUpRequestSchema } from '@/types/advice';
 import { checkRateLimit, getClientIp } from '@/lib/security/rateLimit';

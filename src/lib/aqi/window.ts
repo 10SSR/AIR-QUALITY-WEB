@@ -15,15 +15,20 @@ export function findBestOutdoorWindow(forecasts: HourlyForecast[]): BestOutdoorW
   let lowestTwoHourAvg = Infinity;
 
   for (let i = 0; i < slice.length - 1; i++) {
-    const twoHourAvg = (slice[i].aqi + slice[i + 1].aqi) / 2;
-    if (twoHourAvg < lowestTwoHourAvg) {
-      lowestTwoHourAvg = twoHourAvg;
-      bestIndex = i;
+    const curr = slice[i];
+    const next = slice[i + 1];
+    if (curr && next) {
+      const twoHourAvg = (curr.aqi + next.aqi) / 2;
+      if (twoHourAvg < lowestTwoHourAvg) {
+        lowestTwoHourAvg = twoHourAvg;
+        bestIndex = i;
+      }
     }
   }
 
   const start = slice[bestIndex];
   const end = slice[bestIndex + 1];
+  if (!start || !end) return null;
   const avgAqi = Math.round(lowestTwoHourAvg);
 
   let category: AQICategory;

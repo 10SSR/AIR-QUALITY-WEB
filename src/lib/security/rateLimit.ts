@@ -49,7 +49,8 @@ export function checkRateLimit(
 export function getClientIp(req: Request): string {
   const forwarded = req.headers.get('x-forwarded-for');
   if (forwarded) {
-    return forwarded.split(',')[0].trim();
+    const firstIp = forwarded.split(',')[0];
+    if (firstIp) return firstIp.trim();
   }
   return req.headers.get('x-real-ip') || '127.0.0.1';
 }

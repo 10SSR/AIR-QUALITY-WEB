@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { ChevronDown, ChevronUp, ShieldCheck, HelpCircle, Sparkles } from 'lucide-react';
+import { ChevronDown, ChevronUp, ShieldCheck, HelpCircle } from 'lucide-react';
 
 interface AdviceCardProps {
   action: string;
@@ -21,7 +21,6 @@ export const AdviceCard: React.FC<AdviceCardProps> = ({
   whenToDo,
   whyLabel,
   impactLabel,
-  timeLabel,
   index,
 }) => {
   const [isOpen, setIsOpen] = useState(false);

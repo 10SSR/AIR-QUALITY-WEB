@@ -163,7 +163,16 @@ export const DEMO_SNAPSHOTS: Record<string, AirSnapshot> = {
   },
 };
 
-export const MAJOR_CITIES = [
+export interface DemoCity {
+  id: string;
+  name: string;
+  hindiName: string;
+  state: string;
+  lat: number;
+  lon: number;
+}
+
+export const MAJOR_CITIES: DemoCity[] = [
   { id: 'delhi', name: 'Delhi', hindiName: 'दिल्ली', state: 'Delhi NCR', lat: 28.6139, lon: 77.2090 },
   { id: 'noida', name: 'Noida', hindiName: 'नोएडा', state: 'Uttar Pradesh', lat: 28.5355, lon: 77.3910 },
   { id: 'gurugram', name: 'Gurugram', hindiName: 'गुरुग्राम', state: 'Haryana', lat: 28.4595, lon: 77.0266 },

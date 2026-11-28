@@ -1,4 +1,4 @@
-import { AirSnapshot, HourlyForecast, WeatherData } from '@/types/air';
+import { AirSnapshot } from '@/types/air';
 
 export interface AirDataProvider {
   name: string;

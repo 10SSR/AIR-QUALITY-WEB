@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { MessageSquare, Send, CheckCircle2, AlertTriangle, Sparkles } from 'lucide-react';
+import { Send, AlertTriangle, Sparkles } from 'lucide-react';
 import { AirSnapshot } from '@/types/air';
 import { HouseholdProfile, FollowUpResponse } from '@/types/advice';
 import { translations } from '@/lib/i18n/translations';

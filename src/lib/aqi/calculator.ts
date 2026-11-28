@@ -60,7 +60,7 @@ function calculateSubIndex(concentration: number, breakpoints: Breakpoint[]): nu
 
   // Beyond highest breakpoint, linearly extrapolate up to 500 max cap
   const last = breakpoints[breakpoints.length - 1];
-  if (concentration > last.cHigh) {
+  if (last && concentration > last.cHigh) {
     // Severe / hazardous territory - cap at 500 as standard CPCB index maximum
     return 500;
   }

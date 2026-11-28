@@ -170,3 +170,4 @@ export const translations = {
 };
 
 export type Language = 'en' | 'hi';
+export type TranslationBundle = typeof translations.en;

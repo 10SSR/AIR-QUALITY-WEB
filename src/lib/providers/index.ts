@@ -80,9 +80,13 @@ export class AirQualityService {
           isDemo: true,
         };
       }
+      const defaultSnapshot = DEMO_SNAPSHOTS['delhi'];
+      if (!defaultSnapshot) {
+        throw new Error('Default demo snapshot is missing');
+      }
       return {
-        ...DEMO_SNAPSHOTS.delhi,
-        location: locationName || DEMO_SNAPSHOTS.delhi.location,
+        ...defaultSnapshot,
+        location: locationName || defaultSnapshot.location,
         lat,
         lon,
         fetchedAt: new Date().toISOString(),
@@ -107,6 +111,9 @@ export class AirQualityService {
         if (result && (result.pm25 > 0 || result.pm10 > 0)) {
           snapshot = result;
           successfulProviderName = provider.name;
+          if (process.env.NODE_ENV === 'development') {
+            console.info(`[AirQualityService] Successfully retrieved data from ${successfulProviderName}`);
+          }
           break;
         }
       } catch (err) {

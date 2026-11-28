@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { HouseholdProfile } from '@/types/advice';
-import { X, Check, Sliders, Users, Home, Train } from 'lucide-react';
+import { X, Sliders, Users, Home, Train } from 'lucide-react';
 import { translations } from '@/lib/i18n/translations';
 
 interface ProfileModalProps {
@@ -13,13 +13,42 @@ interface ProfileModalProps {
   lang: 'en' | 'hi';
 }
 
-export const ProfileModal: React.FC<ProfileModalProps> = ({
+type BooleanProfileKey =
+  | 'hasChildren'
+  | 'hasInfants'
+  | 'hasSeniors'
+  | 'hasPregnant'
+  | 'hasRespiratoryOrHeartCondition'
+  | 'isAthleteOrOutdoorWorker'
+  | 'isDailyCommuter'
+  | 'isStudent'
+  | 'hasAirPurifier'
+  | 'hasBalconyOrPlants';
+
+const VALID_COMMUTE_MODES: Array<HouseholdProfile['commuteMode']> = [
+  'metro',
+  'bus',
+  'car',
+  'two-wheeler',
+  'walk',
+  'work-from-home',
+];
+
+function isCommuteMode(val: string): val is HouseholdProfile['commuteMode'] {
+  return VALID_COMMUTE_MODES.includes(val as HouseholdProfile['commuteMode']);
+}
+
+/**
+ * Modal dialogue allowing households to configure sensitive members,
+ * daily commute modes, and indoor air mitigation capabilities.
+ */
+export function ProfileModal({
   isOpen,
   onClose,
   profile,
   onSave,
   lang,
-}) => {
+}: ProfileModalProps) {
   const [formData, setFormData] = React.useState<HouseholdProfile>(profile);
   const t = translations[lang];
 
@@ -35,12 +64,23 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
     onClose();
   };
 
-  const toggleField = (field: keyof HouseholdProfile) => {
+  const toggleField = (field: BooleanProfileKey) => {
     setFormData((prev) => ({
       ...prev,
       [field]: !prev[field],
     }));
   };
+
+  const sensitiveFields: Array<{ id: BooleanProfileKey; label: string }> = [
+    { id: 'hasChildren', label: t.members.children },
+    { id: 'hasInfants', label: t.members.infants },
+    { id: 'hasSeniors', label: t.members.seniors },
+    { id: 'hasPregnant', label: t.members.pregnant },
+    { id: 'hasRespiratoryOrHeartCondition', label: t.members.respiratory },
+    { id: 'isAthleteOrOutdoorWorker', label: t.members.athletes },
+    { id: 'isDailyCommuter', label: t.members.commuter },
+    { id: 'isStudent', label: t.members.student },
+  ];
 
   return (
     <div
@@ -52,7 +92,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
       <div className="relative w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white dark:bg-slate-900 p-6 shadow-2xl border border-slate-200 dark:border-slate-800">
         <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
           <div className="flex items-center gap-2.5">
-            <Sliders className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+            <Sliders className="w-5 h-5 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
             <h2 id="profile-modal-title" className="text-lg font-bold text-slate-900 dark:text-white">
               {t.profileModalTitle}
             </h2>
@@ -62,7 +102,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
             className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500"
             aria-label={t.close}
           >
-            <X className="w-5 h-5" />
+            <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
 
@@ -70,21 +110,12 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
           {/* Section: Sensitive Members */}
           <div>
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5 mb-3">
-              <Users className="w-3.5 h-3.5" />
+              <Users className="w-3.5 h-3.5" aria-hidden="true" />
               {t.profileNotesTitle}
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              {[
-                { id: 'hasChildren', label: t.members.children },
-                { id: 'hasInfants', label: t.members.infants },
-                { id: 'hasSeniors', label: t.members.seniors },
-                { id: 'hasPregnant', label: t.members.pregnant },
-                { id: 'hasRespiratoryOrHeartCondition', label: t.members.respiratory },
-                { id: 'isAthleteOrOutdoorWorker', label: t.members.athletes },
-                { id: 'isDailyCommuter', label: t.members.commuter },
-                { id: 'isStudent', label: t.members.student },
-              ].map(({ id, label }) => {
-                const checked = Boolean(formData[id as keyof HouseholdProfile]);
+              {sensitiveFields.map(({ id, label }) => {
+                const checked = Boolean(formData[id]);
                 return (
                   <label
                     key={id}
@@ -97,7 +128,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                     <input
                       type="checkbox"
                       checked={checked}
-                      onChange={() => toggleField(id as keyof HouseholdProfile)}
+                      onChange={() => toggleField(id)}
                       className="mt-0.5 rounded text-indigo-600 focus:ring-indigo-500 h-4 w-4"
                     />
                     <span>{label}</span>
@@ -110,17 +141,17 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
           {/* Section: Commute Mode */}
           <div>
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5 mb-3">
-              <Train className="w-3.5 h-3.5" />
+              <Train className="w-3.5 h-3.5" aria-hidden="true" />
               Primary Commute Mode
             </h3>
             <select
               value={formData.commuteMode}
-              onChange={(e) =>
-                setFormData((prev) => ({
-                  ...prev,
-                  commuteMode: e.target.value as HouseholdProfile['commuteMode'],
-                }))
-              }
+              onChange={(e) => {
+                const val = e.target.value;
+                if (isCommuteMode(val)) {
+                  setFormData((prev) => ({ ...prev, commuteMode: val }));
+                }
+              }}
               className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2.5 text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
             >
               {Object.entries(t.commuteModes).map(([val, label]) => (
@@ -134,7 +165,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
           {/* Section: Indoor Environment */}
           <div>
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5 mb-3">
-              <Home className="w-3.5 h-3.5" />
+              <Home className="w-3.5 h-3.5" aria-hidden="true" />
               Indoor Air Assets
             </h3>
             <div className="space-y-3">
@@ -152,21 +183,23 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
 
               {formData.hasAirPurifier && (
                 <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-                  <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
+                  <label htmlFor="purifier-room-size" className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
                     {t.purifierSize}
                   </label>
                   <input
+                    id="purifier-room-size"
                     type="number"
                     min="50"
                     max="1000"
                     step="50"
-                    value={formData.purifierRoomSizeSqFt || 150}
-                    onChange={(e) =>
+                    value={formData.purifierRoomSizeSqFt ?? 150}
+                    onChange={(e) => {
+                      const num = Number(e.target.value);
                       setFormData((prev) => ({
                         ...prev,
-                        purifierRoomSizeSqFt: Number(e.target.value) || 150,
-                      }))
-                    }
+                        purifierRoomSizeSqFt: Number.isFinite(num) && num > 0 ? num : 150,
+                      }));
+                    }}
                     className="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-3 py-1.5 text-sm"
                   />
                 </div>
@@ -205,4 +238,4 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
       </div>
     </div>
   );
-};
+}

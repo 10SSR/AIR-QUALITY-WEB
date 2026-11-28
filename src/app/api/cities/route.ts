@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { z } from 'zod';
 import { airQualityService } from '@/lib/providers';
 import { checkRateLimit, getClientIp } from '@/lib/security/rateLimit';
 
@@ -23,6 +22,7 @@ export async function GET(req: NextRequest) {
     const results = await airQualityService.searchCities(sanitizedQuery);
     return NextResponse.json({ results });
   } catch (err) {
+    console.warn('[API /api/cities] Search failed:', err instanceof Error ? err.message : String(err));
     return NextResponse.json({ error: 'Failed to search cities' }, { status: 500 });
   }
 }

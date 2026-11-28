@@ -1,6 +1,6 @@
 import { AirDataProvider } from './types';
 import { AirSnapshot, HourlyForecast, WeatherData } from '@/types/air';
-import { calculateIndianAQI, getAQICategory } from '@/lib/aqi/calculator';
+import { calculateIndianAQI } from '@/lib/aqi/calculator';
 import { fetchWithRetry } from './fetchWithRetry';
 
 /**

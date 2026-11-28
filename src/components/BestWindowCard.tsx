@@ -1,24 +1,20 @@
 import React from 'react';
 import { BestOutdoorWindow } from '@/types/air';
-import { Sun, AlertOctagon, CheckCircle2 } from 'lucide-react';
-import { AQI_THEME_MAP } from '@/lib/aqi/theme';
+import { Sun } from 'lucide-react';
 
 interface BestWindowCardProps {
   windowData: BestOutdoorWindow | null;
   title: string;
   subtitle: string;
-  lang: 'en' | 'hi';
+  lang?: 'en' | 'hi';
 }
 
 export const BestWindowCard: React.FC<BestWindowCardProps> = ({
   windowData,
   title,
   subtitle,
-  lang,
 }) => {
   if (!windowData) return null;
-
-  const theme = AQI_THEME_MAP[windowData.category] || AQI_THEME_MAP.Moderate;
 
   return (
     <div className="rounded-2xl border border-indigo-200 dark:border-indigo-900/50 bg-gradient-to-br from-indigo-50/70 via-white to-blue-50/50 dark:from-slate-900 dark:via-indigo-950/20 dark:to-slate-900 p-5 shadow-sm">

@@ -1,4 +1,4 @@
-import { chromium } from '@playwright/test';
+import { chromium, Page } from '@playwright/test';
 import path from 'path';
 import fs from 'fs';
 
@@ -10,7 +10,7 @@ if (!fs.existsSync(RAW_VIDEO_DIR)) {
 }
 
 // Overlay helper for high-contrast legible captions + mouse click indicator
-async function setupCaptionAndCursorOverlay(page: any) {
+async function setupCaptionAndCursorOverlay(page: Page) {
   await page.evaluate(() => {
     // 1. Caption Container
     const bar = document.createElement('div');
@@ -75,7 +75,7 @@ async function setupCaptionAndCursorOverlay(page: any) {
   });
 }
 
-async function setCaption(page: any, text: string) {
+async function setCaption(page: Page, text: string) {
   console.log(`[CAPTION] ${text}`);
   await page.evaluate((msg: string) => {
     const el = document.getElementById('demo-caption-text');
@@ -93,13 +93,13 @@ async function setCaption(page: any, text: string) {
 }
 
 // Gentle smooth scroll helper
-async function smoothScroll(page: any, targetY: number, steps = 12, delayMs = 30) {
-  await page.evaluate(async ({ targetY, steps, delayMs }: any) => {
+async function smoothScroll(page: Page, targetY: number, steps = 12, delayMs = 30) {
+  await page.evaluate(async (params: { targetY: number; steps: number; delayMs: number }) => {
     const startY = window.scrollY;
-    const diff = targetY - startY;
-    for (let i = 1; i <= steps; i++) {
-      window.scrollTo(0, startY + (diff * (i / steps)));
-      await new Promise(r => setTimeout(r, delayMs));
+    const diff = params.targetY - startY;
+    for (let i = 1; i <= params.steps; i++) {
+      window.scrollTo(0, startY + (diff * (i / params.steps)));
+      await new Promise(r => setTimeout(r, params.delayMs));
     }
   }, { targetY, steps, delayMs });
 }

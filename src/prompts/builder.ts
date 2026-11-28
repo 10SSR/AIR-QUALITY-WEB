@@ -1,6 +1,5 @@
 import { AirSnapshot } from '@/types/air';
-import { HouseholdProfile, FollowUpRequestSchema } from '@/types/advice';
-import { SAANS_SAATHI_SYSTEM_PROMPT } from './saansSaathiPrompt';
+import { HouseholdProfile } from '@/types/advice';
 
 export interface PromptPayload {
   airSnapshot: AirSnapshot;
