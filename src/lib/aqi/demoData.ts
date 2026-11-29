@@ -1,34 +1,29 @@
 import { AirSnapshot, HourlyForecast } from '@/types/air';
 
+function getDemoCategory(hourAqi: number): HourlyForecast['category'] {
+  if (hourAqi <= 50) return 'Good';
+  if (hourAqi <= 100) return 'Satisfactory';
+  if (hourAqi <= 200) return 'Moderate';
+  if (hourAqi <= 300) return 'Poor';
+  if (hourAqi <= 400) return 'Very Poor';
+  return 'Severe';
+}
+
 function generateDemoForecast(baseAqi: number): HourlyForecast[] {
   const forecasts: HourlyForecast[] = [];
   const now = new Date();
-  
+
   for (let i = 0; i < 24; i++) {
     const time = new Date(now.getTime() + i * 3600 * 1000).toISOString();
-    // Diurnal variation: higher in early morning/night, lower in afternoon
     const hour = (now.getHours() + i) % 24;
     const factor = hour >= 13 && hour <= 17 ? 0.75 : hour >= 4 && hour <= 9 ? 1.25 : 1.0;
     const hourAqi = Math.max(25, Math.min(500, Math.round(baseAqi * factor)));
-    
-    // Reverse estimate approx pm2.5/pm10
-    const pm25 = Math.round(hourAqi * 0.7);
-    const pm10 = Math.round(hourAqi * 1.2);
-    
-    let category: HourlyForecast['category'] = 'Moderate';
-    if (hourAqi <= 50) category = 'Good';
-    else if (hourAqi <= 100) category = 'Satisfactory';
-    else if (hourAqi <= 200) category = 'Moderate';
-    else if (hourAqi <= 300) category = 'Poor';
-    else if (hourAqi <= 400) category = 'Very Poor';
-    else category = 'Severe';
-
     forecasts.push({
       time,
-      pm25,
-      pm10,
+      pm25: Math.round(hourAqi * 0.7),
+      pm10: Math.round(hourAqi * 1.2),
       aqi: hourAqi,
-      category,
+      category: getDemoCategory(hourAqi),
     });
   }
   return forecasts;
@@ -44,6 +39,7 @@ export const DEMO_SNAPSHOTS: Record<string, AirSnapshot> = {
     aqi: 418,
     category: 'Severe',
     dominantPollutant: 'PM2.5',
+    dataType: 'measured',
     source: 'CPCB CAAQMS Station (Demo Mode)',
     stationName: 'Anand Vihar, Delhi - DPCC',
     observedAt: new Date(Date.now() - 15 * 60 * 1000).toISOString(),
@@ -65,6 +61,7 @@ export const DEMO_SNAPSHOTS: Record<string, AirSnapshot> = {
     aqi: 385,
     category: 'Very Poor',
     dominantPollutant: 'PM2.5',
+    dataType: 'measured',
     source: 'UPPCB CAAQMS Station (Demo Mode)',
     stationName: 'Sector 62, Noida - UPPCB',
     observedAt: new Date(Date.now() - 25 * 60 * 1000).toISOString(),
@@ -86,6 +83,7 @@ export const DEMO_SNAPSHOTS: Record<string, AirSnapshot> = {
     aqi: 370,
     category: 'Very Poor',
     dominantPollutant: 'PM2.5',
+    dataType: 'measured',
     source: 'HSPCB Station (Demo Mode)',
     stationName: 'Vikas Sadan, Gurugram - HSPCB',
     observedAt: new Date(Date.now() - 30 * 60 * 1000).toISOString(),
@@ -107,6 +105,7 @@ export const DEMO_SNAPSHOTS: Record<string, AirSnapshot> = {
     aqi: 193,
     category: 'Moderate',
     dominantPollutant: 'PM2.5',
+    dataType: 'measured',
     source: 'MPCB Station (Demo Mode)',
     stationName: 'Bandra Kurla Complex, Mumbai - MPCB',
     observedAt: new Date(Date.now() - 10 * 60 * 1000).toISOString(),
@@ -128,6 +127,7 @@ export const DEMO_SNAPSHOTS: Record<string, AirSnapshot> = {
     aqi: 319,
     category: 'Very Poor',
     dominantPollutant: 'PM2.5',
+    dataType: 'measured',
     source: 'WBPCB Station (Demo Mode)',
     stationName: 'Victoria Memorial, Kolkata - WBPCB',
     observedAt: new Date(Date.now() - 20 * 60 * 1000).toISOString(),
@@ -149,6 +149,7 @@ export const DEMO_SNAPSHOTS: Record<string, AirSnapshot> = {
     aqi: 405,
     category: 'Severe',
     dominantPollutant: 'PM2.5',
+    dataType: 'measured',
     source: 'BSPCB Station (Demo Mode)',
     stationName: 'Danapur DRM Office, Patna - BSPCB',
     observedAt: new Date(Date.now() - 18 * 60 * 1000).toISOString(),

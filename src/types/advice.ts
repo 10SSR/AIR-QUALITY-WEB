@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { AirSnapshotSchema } from './air';
 
 export const HouseholdProfileSchema = z.object({
   hasChildren: z.boolean().default(false),
@@ -56,12 +57,14 @@ export const AdviceResponseSchema = z.object({
 
 export type AdviceResponse = z.infer<typeof AdviceResponseSchema>;
 
-export const FollowUpRequestSchema = z.object({
-  question: z.string().min(3).max(300),
-  airSnapshot: z.any(),
-  profile: HouseholdProfileSchema,
-  language: z.enum(['en', 'hi']).default('en'),
-});
+export const FollowUpRequestSchema = z
+  .object({
+    question: z.string().min(3).max(300),
+    airSnapshot: AirSnapshotSchema,
+    profile: HouseholdProfileSchema,
+    language: z.enum(['en', 'hi']).default('en'),
+  })
+  .strict();
 
 export const FollowUpResponseSchema = z.object({
   answer: z.string(),
