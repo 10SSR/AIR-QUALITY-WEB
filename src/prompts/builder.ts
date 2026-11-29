@@ -20,24 +20,43 @@ export interface PromptPayload {
   language: 'en' | 'hi';
 }
 
+export function buildProfileSummary(profile: HouseholdProfile): string {
+  const entries: Array<[boolean, string]> = [
+    [profile.hasInfants, 'Infants present (< 1 year old)'],
+    [profile.hasChildren, 'Young children present (developing lungs)'],
+    [profile.hasSeniors, 'Senior citizens present'],
+    [profile.hasPregnant, 'Pregnant family member'],
+    [profile.hasRespiratoryOrHeartCondition, 'Chronic respiratory or cardiac history (Asthma/COPD/Hypertension)'],
+    [profile.isAthleteOrOutdoorWorker, 'High physical exertion outdoors / outdoor worker'],
+    [profile.isDailyCommuter, `Daily commuter (mode: ${profile.commuteMode})`],
+    [profile.isStudent, 'School/College student'],
+  ];
+  const flags = entries.filter(([active]) => active).map(([, text]) => text);
+  flags.push(
+    profile.hasAirPurifier
+      ? `Owns HEPA air purifier (~${profile.purifierRoomSizeSqFt || 150} sq ft)`
+      : 'No air purifier currently'
+  );
+  if (profile.hasBalconyOrPlants) flags.push('Has balcony / potted houseplants');
+  return flags.join('; ');
+}
+
+function formatWeatherContext(weather: AirSnapshot['weather']): string {
+  const temp = weather?.temperatureC ?? 'N/A';
+  const humidity = weather?.relativeHumidity ?? 'N/A';
+  const wind = weather?.windSpeedKmh ?? 'N/A';
+  return `Temperature ${temp}°C, Humidity ${humidity}%, Wind Speed ${wind} km/h`;
+}
+
 /**
  * Builds the strictly grounded user prompt without permitting any hallucinated numbers.
  */
 export function buildAdvicePrompt(payload: PromptPayload): string {
   const { airSnapshot, profile, whoRatio, bestOutdoorWindow, language } = payload;
-
-  const profileSummary = [
-    profile.hasInfants ? 'Infants present (< 1 year old)' : null,
-    profile.hasChildren ? 'Young children present (developing lungs)' : null,
-    profile.hasSeniors ? 'Senior citizens present' : null,
-    profile.hasPregnant ? 'Pregnant family member' : null,
-    profile.hasRespiratoryOrHeartCondition ? 'Chronic respiratory or cardiac history (Asthma/COPD/Hypertension)' : null,
-    profile.isAthleteOrOutdoorWorker ? 'High physical exertion outdoors / outdoor worker' : null,
-    profile.isDailyCommuter ? `Daily commuter (mode: ${profile.commuteMode})` : null,
-    profile.isStudent ? 'School/College student' : null,
-    profile.hasAirPurifier ? `Owns HEPA air purifier (~${profile.purifierRoomSizeSqFt || 150} sq ft)` : 'No air purifier currently',
-    profile.hasBalconyOrPlants ? 'Has balcony / potted houseplants' : null,
-  ].filter(Boolean).join('; ');
+  const profileSummary = buildProfileSummary(profile);
+  const windowText = bestOutdoorWindow
+    ? `${bestOutdoorWindow.startTime} to ${bestOutdoorWindow.endTime} (Avg AQI: ${bestOutdoorWindow.avgAqi}, ${bestOutdoorWindow.category})`
+    : 'Limited variation over next 24h';
 
   return `Here is the verified live air quality data, household profile, and environmental context:
 
@@ -50,8 +69,8 @@ export function buildAdvicePrompt(payload: PromptPayload): string {
 - Dominant Pollutant: ${airSnapshot.dominantPollutant}
 - Measured PM2.5 Concentration: ${airSnapshot.pm25} µg/m³ (${whoRatio.pm25Formatted})
 - Measured PM10 Concentration: ${airSnapshot.pm10} µg/m³ (${whoRatio.pm10Formatted})
-- Weather Context: Temperature ${airSnapshot.weather?.temperatureC ?? 'N/A'}°C, Humidity ${airSnapshot.weather?.relativeHumidity ?? 'N/A'}%, Wind Speed ${airSnapshot.weather?.windSpeedKmh ?? 'N/A'} km/h
-- Best 2-Hour Outdoor Window Today: ${bestOutdoorWindow ? `${bestOutdoorWindow.startTime} to ${bestOutdoorWindow.endTime} (Avg AQI: ${bestOutdoorWindow.avgAqi}, ${bestOutdoorWindow.category})` : 'Limited variation over next 24h'}
+- Weather Context: ${formatWeatherContext(airSnapshot.weather)}
+- Best 2-Hour Outdoor Window Today: ${windowText}
 
 === HOUSEHOLD & COMMUTE PROFILE ===
 ${profileSummary || 'Standard urban household'}
@@ -67,7 +86,6 @@ export function buildFollowUpPrompt(
   profile: HouseholdProfile,
   language: 'en' | 'hi'
 ): string {
-  // Sanitize user question to mitigate prompt injection
   const sanitized = question.replace(/[\r\n]+/g, ' ').slice(0, 300);
 
   return `VERIFIED CONTEXT:

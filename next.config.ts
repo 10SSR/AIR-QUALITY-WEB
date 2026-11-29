@@ -1,5 +1,30 @@
 import type { NextConfig } from 'next';
 
+function buildSecurityHeaders() {
+  return [
+    { key: 'X-DNS-Prefetch-Control', value: 'on' },
+    { key: 'X-XSS-Protection', value: '1; mode=block' },
+    { key: 'X-Frame-Options', value: 'DENY' },
+    { key: 'X-Content-Type-Options', value: 'nosniff' },
+    { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+    { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(self)' },
+    { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' },
+    {
+      key: 'Content-Security-Policy',
+      value: [
+        "default-src 'self'",
+        // Next.js App Router static prerendering emits inline hydration scripts; keep 'unsafe-inline' so / stays static, while removing 'unsafe-eval' in production.
+        `script-src 'self' ${process.env.NODE_ENV === 'development' ? "'unsafe-eval' " : ''}'unsafe-inline'`,
+        "style-src 'self' 'unsafe-inline'",
+        "img-src 'self' data: https:",
+        "font-src 'self' data:",
+        "connect-src 'self'",
+        "frame-ancestors 'none'",
+      ].join('; '),
+    },
+  ];
+}
+
 const nextConfig: NextConfig = {
   // Use standalone output for Docker / Cloud Run deployments, but avoid breaking Vercel builds
   ...(process.env.BUILD_TARGET === 'docker' || process.env.OUTPUT_STANDALONE === 'true'
@@ -8,49 +33,7 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   async headers() {
-    return [
-      {
-        source: '/(.*)',
-        headers: [
-          {
-            key: 'X-DNS-Prefetch-Control',
-            value: 'on',
-          },
-          {
-            key: 'X-XSS-Protection',
-            value: '1; mode=block',
-          },
-          {
-            key: 'X-Frame-Options',
-            value: 'DENY',
-          },
-          {
-            key: 'X-Content-Type-Options',
-            value: 'nosniff',
-          },
-          {
-            key: 'Referrer-Policy',
-            value: 'strict-origin-when-cross-origin',
-          },
-          {
-            key: 'Permissions-Policy',
-            value: 'camera=(), microphone=(), geolocation=(self)',
-          },
-          {
-            key: 'Content-Security-Policy',
-            value: [
-              "default-src 'self'",
-              "script-src 'self' 'unsafe-eval' 'unsafe-inline'",
-              "style-src 'self' 'unsafe-inline'",
-              "img-src 'self' data: https:",
-              "font-src 'self' data:",
-              "connect-src 'self' ws: wss: https: http:",
-              "frame-ancestors 'none'",
-            ].join('; '),
-          },
-        ],
-      },
-    ];
+    return [{ source: '/(.*)', headers: buildSecurityHeaders() }];
   },
 };
 

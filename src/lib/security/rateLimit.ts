@@ -3,23 +3,45 @@ interface RateLimitRecord {
   resetAt: number;
 }
 
+const MAX_RATE_LIMIT_ENTRIES = 5000;
 const ipMap = new Map<string, RateLimitRecord>();
 
+function sweepExpired(now: number): void {
+  for (const [key, record] of ipMap.entries()) {
+    if (now > record.resetAt) {
+      ipMap.delete(key);
+    }
+  }
+  if (ipMap.size >= MAX_RATE_LIMIT_ENTRIES) {
+    // Evict oldest inserted entries until under cap
+    const overflow = ipMap.size - MAX_RATE_LIMIT_ENTRIES + 1;
+    let removed = 0;
+    for (const key of ipMap.keys()) {
+      if (removed >= overflow) break;
+      ipMap.delete(key);
+      removed++;
+    }
+  }
+}
+
 /**
- * In-memory sliding window rate limiter
- * Limits requests per IP per windowMs
+ * In-memory sliding window rate limiter.
+ * Limits requests per key per windowMs. Caps map size at 5,000 entries.
  */
 export function checkRateLimit(
-  ip: string,
+  key: string,
   maxRequests = 30,
   windowMs = 60 * 1000
 ): { allowed: boolean; remaining: number; resetInSec: number } {
   const now = Date.now();
-  const record = ipMap.get(ip);
+  const record = ipMap.get(key);
 
   // Clean expired
   if (!record || now > record.resetAt) {
-    ipMap.set(ip, {
+    if (ipMap.size >= MAX_RATE_LIMIT_ENTRIES) {
+      sweepExpired(now);
+    }
+    ipMap.set(key, {
       count: 1,
       resetAt: now + windowMs,
     });
@@ -46,11 +68,25 @@ export function checkRateLimit(
   };
 }
 
+/**
+ * Derive client IP from trusted proxy headers first (`x-real-ip`, `x-vercel-forwarded-for`),
+ * falling back to the rightmost proxy hop of `x-forwarded-for` to prevent client spoofing.
+ */
 export function getClientIp(req: Request): string {
+  const realIp = req.headers.get('x-real-ip')?.trim();
+  if (realIp) return realIp;
+
+  const vercelIp = req.headers.get('x-vercel-forwarded-for')?.trim();
+  if (vercelIp) {
+    const parts = vercelIp.split(',').map((s) => s.trim()).filter(Boolean);
+    if (parts.length > 0) return parts[parts.length - 1]!;
+  }
+
   const forwarded = req.headers.get('x-forwarded-for');
   if (forwarded) {
-    const firstIp = forwarded.split(',')[0];
-    if (firstIp) return firstIp.trim();
+    const parts = forwarded.split(',').map((s) => s.trim()).filter(Boolean);
+    if (parts.length > 0) return parts[parts.length - 1]!;
   }
-  return req.headers.get('x-real-ip') || '127.0.0.1';
+
+  return '127.0.0.1';
 }

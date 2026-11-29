@@ -1,25 +1,22 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { geminiService } from '@/lib/advice/geminiService';
+import { airQualityService } from '@/lib/providers';
 import { FollowUpRequestSchema } from '@/types/advice';
 import { checkRateLimit, getClientIp } from '@/lib/security/rateLimit';
+import { RateLimitError } from '@/lib/errors/AppError';
+import { errorResponse, parseJsonBody } from '@/lib/errors/apiErrorResponse';
 
 export async function POST(req: NextRequest) {
-  const ip = getClientIp(req);
-  // Rate limit follow-ups strictly: 15 per minute per IP
-  const limit = checkRateLimit(`ask:${ip}`, 15, 60 * 1000);
-
+  const limit = checkRateLimit(`ask:${getClientIp(req)}`, 15, 60 * 1000);
   if (!limit.allowed) {
-    return NextResponse.json(
-      { error: 'Follow-up question rate limit reached. Please wait a moment.' },
-      { status: 429, headers: { 'Retry-After': String(limit.resetInSec) } }
-    );
+    return errorResponse(new RateLimitError(limit.resetInSec));
   }
 
   let body: unknown;
   try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ error: 'Malformed JSON payload' }, { status: 400 });
+    body = await parseJsonBody(req);
+  } catch (err) {
+    return errorResponse(err);
   }
 
   const parsed = FollowUpRequestSchema.safeParse(body);
@@ -32,10 +29,16 @@ export async function POST(req: NextRequest) {
 
   try {
     const { question, airSnapshot, profile, language } = parsed.data;
-    const result = await geminiService.answerFollowUp(question, airSnapshot, profile, language);
+    const verifiedSnapshot = await airQualityService.getAirSnapshot(
+      airSnapshot.lat,
+      airSnapshot.lon,
+      airSnapshot.location,
+      Boolean(airSnapshot.isDemo)
+    );
+    const result = await geminiService.answerFollowUp(question, verifiedSnapshot, profile, language);
     return NextResponse.json(result);
   } catch (err) {
     console.error('[API /api/ask] Internal error:', err);
-    return NextResponse.json({ error: 'Failed to process inquiry' }, { status: 500 });
+    return errorResponse(err);
   }
 }

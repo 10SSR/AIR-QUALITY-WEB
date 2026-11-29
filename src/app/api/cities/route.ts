@@ -4,7 +4,7 @@ import { checkRateLimit, getClientIp } from '@/lib/security/rateLimit';
 
 export async function GET(req: NextRequest) {
   const ip = getClientIp(req);
-  const limit = checkRateLimit(ip, 60, 60 * 1000);
+  const limit = checkRateLimit(`cities:${ip}`, 60, 60 * 1000);
 
   if (!limit.allowed) {
     return NextResponse.json(
