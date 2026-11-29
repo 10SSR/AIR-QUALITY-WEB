@@ -98,9 +98,10 @@ flowchart TD
 
 - **Framework**: Next.js 16 (App Router), React 19, TypeScript in strict mode.
 - **Styling**: Tailwind CSS with dark/light themes and WCAG 2.2 AA contrast ratios.
-- **GenAI SDK**: `@google/genai` official SDK utilizing `gemini-2.5-flash` with structured `responseSchema` validated by `zod`.
-- **Testing**: `vitest` for unit/integration testing; Playwright with `@axe-core/playwright` for automated WCAG accessibility audits.
-- **Security**: In-memory sliding-window IP rate limiting, strict Content Security Policy, X-Frame-Options, HSTS, and PII-safe logging.
+- **GenAI SDK**: `@google/genai` official SDK utilizing `gemini-2.5-flash` with structured `responseSchema`, `zod` validation, server-side snapshot verification, and a numeric output guard.
+- **Data Provenance**: Explicit `dataType: 'measured' | 'modelled'` and `isDemo` flags so ground-station readings (`OpenAQ v3`, `CPCB`) are clearly distinguished from `Open-Meteo` modelled estimates and demo fixtures.
+- **Testing**: `vitest` for unit/integration testing; Playwright with `@axe-core/playwright` for desktop and mobile E2E + WCAG 2.2 AA accessibility audits.
+- **Security**: Route-prefixed in-memory sliding-window IP rate limiting (`Retry-After`, 5,000-entry cap), SSRF origin allowlisting (`SSRF_ALLOWED_ORIGINS`), query-string key redaction, `Strict-Transport-Security`, `X-Frame-Options: DENY`, `connect-src 'self'`, and production `script-src 'self' 'unsafe-inline'` (no `'unsafe-eval'`).
 
 ---
 

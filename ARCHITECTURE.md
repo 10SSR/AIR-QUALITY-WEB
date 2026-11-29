@@ -1,6 +1,6 @@
 # SaansSaathi System Architecture
 
-SaansSaathi is a production-grade GenAI Urban Air Quality Companion engineered specifically for Indian winter smog scenarios (Delhi NCR, Mumbai, Kolkata, Lucknow, Patna).
+SaansSaathi is a GenAI Urban Air Quality Companion engineered specifically for Indian winter smog scenarios (Delhi NCR, Mumbai, Kolkata, Lucknow, Patna).
 
 ## 1. High-Level Architecture
 
@@ -14,9 +14,9 @@ SaansSaathi is a production-grade GenAI Urban Air Quality Companion engineered s
 ┌─────────────────────────────────────────────────────────────┐
 │                    Next.js Route Handlers                   │
 │  - /api/air    (Multi-provider fallback chain, 10m TTL)     │
-│  - /api/cities (Open-Meteo Geocoding, IP rate-limited)      │
-│  - /api/advice (Gemini 2.5 Flash / Rule Engine Fallback)    │
-│  - /api/ask    (Strictly grounded conversational Q&A)       │
+│  - /api/cities (India-only Open-Meteo Geocoding, rate limit)│
+│  - /api/advice (Server-verified snapshot + Gemini/Rule)     │
+│  - /api/ask    (Server-verified snapshot + grounded Q&A)    │
 └───────┬──────────────────────┬──────────────────────┬───────┘
         │                      │                      │
         ▼                      ▼                      ▼
@@ -30,25 +30,27 @@ SaansSaathi is a production-grade GenAI Urban Air Quality Companion engineered s
 
 ## 2. Core Modules
 
-- **`/src/lib/constants`**: Centralized AQI breakpoints (CPCB), WHO 2021 air quality limits, cache TTLs, timeouts, and rate limits.
+- **`/src/lib/constants`**: Centralized AQI breakpoints (CPCB), WHO 2021 air quality limits, cache TTLs, timeouts, rate limits, and `SSRF_ALLOWED_ORIGINS`.
 - **`/src/lib/aqi`**: Deterministic CPCB NAQI formula implementation, WHO ratio calculation, and 2-hour minimum exposure window optimizer.
 - **`/src/lib/providers`**: Resilient multi-provider fallback hierarchy:
-  1. OpenAQ v3 (station-level PM2.5/PM10)
-  2. CPCB via data.gov.in (national monitoring network)
-  3. Open-Meteo Air Quality & Weather API (modelled fallback + 24h forecast curve)
-  - In-memory `MemoryCache` with 10-minute TTL.
-  - Exponential backoff with jitter and 6000ms timeouts.
+  1. `OpenAQProvider` (station-level PM2.5/PM10, `dataType: 'measured'`)
+  2. `CPCBDataProvider` via `data.gov.in` (national monitoring network, `dataType: 'measured'`, returns `null` when no station matches or both PM2.5 and PM10 are missing/invalid)
+  3. `OpenMeteoProvider` (CAMS/ECMWF atmospheric model fallback + 48h forecast curve, `dataType: 'modelled'`)
+  - City search (`searchCities`) filters strictly to `country_code === 'IN'`.
+  - In-memory `MemoryCache` with 10-minute TTL (`s-maxage=600`).
+  - `fetchWithRetry`: enforces `SSRF_ALLOWED_ORIGINS`, redacts query-string API keys, and uses exponential backoff with jitter.
 - **`/src/lib/advice`**:
-  - `geminiService.ts`: Lazily instantiated `@google/genai` client invoking Gemini 2.5 Flash with structured responseSchema and Zod runtime validation.
-  - `ruleEngine.ts` & `ruleTemplates.ts`: Clinical, deterministic fallback ensuring 100% service uptime even when Gemini API keys expire or networks partition.
+  - `geminiService.ts`: Lazily instantiated `@google/genai` client invoking Gemini 2.5 Flash with structured `responseSchema`, `zod` runtime validation, and `hasHallucinatedAirNumbers` output guard that falls back to deterministic guidance if the model introduces ungrounded AQI/PM figures.
+  - `ruleEngine.ts` & `ruleTemplates.ts`: Clinical, deterministic fallback ensuring 100% service uptime when `GEMINI_API_KEY` is absent or Gemini fails, labelled `"Basic guidance (AI unavailable)"`.
 - **`/src/prompts`**:
-  - Versioned system prompt (`saansSaathiPrompt.ts`) strictly prohibiting the model from fabricating or recalculating PM/AQI values.
+  - System prompt (`saansSaathiPrompt.ts`) strictly prohibiting the model from fabricating or recalculating PM/AQI values.
   - `builder.ts`: Grounded prompt assembler injecting verified data only.
-- **`/src/lib/security`**:
-  - Sliding-window rate limiting per IP.
-  - Upstream host allowlisting (SSRF protection).
-  - Strongly typed `AppError` hierarchy preventing internal leakages.
+- **`/src/lib/security` & `/src/lib/errors`**:
+  - Route-prefixed sliding-window rate limiting per IP (`air:`, `cities:`, `advice:`, `ask:`) with a 5,000-entry cap and `Retry-After` on 429.
+  - Strongly typed `AppError` hierarchy (`ValidationError`, `RateLimitError`, `ProviderError`, etc.) mapped to safe user responses in API routes.
 
 ## 3. Data Integrity & Anti-Hallucination Invariant
 
-Under no circumstances does the LLM invent or estimate AQI/PM numbers. All air quality metrics displayed to users originate from verified sensor stations or clearly labelled numerical forecast models.
+- Every `AirSnapshot` carries an explicit `dataType: 'measured' | 'modelled'` (and optional `isDemo: boolean`), validated by strict `AirSnapshotSchema` (`.strict()`, bounded numerics).
+- `/api/advice` and `/api/ask` ignore client-supplied AQI/PM numbers and resolve the authoritative snapshot server-side via `airQualityService.getAirSnapshot(...)` (using the 10-minute server cache or demo fixtures when `isDemo` is true).
+- `ObservationProvenance` and `Navbar` render provenance directly from `dataType` and `isDemo` so modelled estimates are never badged as "Live".

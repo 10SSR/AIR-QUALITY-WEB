@@ -15,12 +15,16 @@ const eslintConfig = defineConfig([
     "vitest.config.ts",
     "playwright.config.ts",
     "vitest.setup.ts",
+    "demo/**",
   ]),
   {
     rules: {
       "react-hooks/set-state-in-effect": "off",
       "@typescript-eslint/no-explicit-any": "warn",
       "@typescript-eslint/no-unused-vars": "warn",
+      "max-lines-per-function": ["error", { max: 40, skipBlankLines: true, skipComments: true }],
+      "complexity": ["error", 10],
+      "max-lines": ["error", { max: 250, skipBlankLines: true, skipComments: true }],
     },
   },
 ]);
