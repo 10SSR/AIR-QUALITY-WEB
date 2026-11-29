@@ -46,7 +46,7 @@ describe('fetchWithRetry', () => {
     });
     vi.stubGlobal('fetch', mockFetch);
 
-    const res = await fetchWithRetry('https://example.com/api', { retries: 1 });
+    const res = await fetchWithRetry('https://api.openaq.org/v3/locations', { retries: 1 });
     const data = await res.json();
     expect(data.status).toBe('success');
     expect(mockFetch).toHaveBeenCalledTimes(1);
@@ -63,7 +63,7 @@ describe('fetchWithRetry', () => {
       });
     vi.stubGlobal('fetch', mockFetch);
 
-    const res = await fetchWithRetry('https://example.com/api', { retries: 2, backoffMs: 10 });
+    const res = await fetchWithRetry('https://api.openaq.org/v3/locations', { retries: 2, backoffMs: 10 });
     const data = await res.json();
     expect(data.recovered).toBe(true);
     expect(mockFetch).toHaveBeenCalledTimes(2);
@@ -77,7 +77,7 @@ describe('fetchWithRetry', () => {
     });
     vi.stubGlobal('fetch', mockFetch);
 
-    await expect(fetchWithRetry('https://example.com/api', { retries: 2 })).rejects.toThrow(/HTTP Error 400/);
+    await expect(fetchWithRetry('https://api.openaq.org/v3/locations', { retries: 2 })).rejects.toThrow(/HTTP Error 400/);
     expect(mockFetch).toHaveBeenCalledTimes(1);
   });
 });
@@ -164,12 +164,15 @@ describe('AirQualityService Integration', () => {
     expect(result.location).toBe('UnknownTown');
   });
 
-  it('searches cities and handles empty query', async () => {
+  it('searches cities filtered to India and handles empty query', async () => {
     const service = new AirQualityService();
     expect(await service.searchCities('')).toEqual([]);
 
     const mockGeoData = {
-      results: [{ name: 'Noida', country: 'India', latitude: 28.53, longitude: 77.39 }],
+      results: [
+        { name: 'Delhi', country: 'United States', country_code: 'US', latitude: 42.27, longitude: -74.91 },
+        { name: 'Noida', country: 'India', country_code: 'IN', latitude: 28.53, longitude: 77.39 },
+      ],
     };
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
       ok: true,
@@ -180,5 +183,71 @@ describe('AirQualityService Integration', () => {
     const searchRes = await service.searchCities('Noida');
     expect(searchRes.length).toBe(1);
     expect(searchRes[0]?.name).toBe('Noida');
+    expect(searchRes[0]?.country).toBe('India');
+  });
+});
+
+describe('CPCBDataProvider Honesty of Data', () => {
+  const originalEnv = process.env;
+
+  beforeEach(() => {
+    vi.restoreAllMocks();
+    process.env = { ...originalEnv, DATA_GOV_IN_API_KEY: 'test-cpcb-key' };
+  });
+
+  afterEach(() => {
+    process.env = originalEnv;
+  });
+
+  it('returns null instead of fabricating numbers when both PM2.5 and PM10 are missing/zero/NaN', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        records: [
+          { city: 'Delhi', station: 'Anand Vihar', pollutant_id: 'PM2.5', pollutant_avg: 'NA' },
+          { city: 'Delhi', station: 'Anand Vihar', pollutant_id: 'PM10', pollutant_avg: '0' },
+        ],
+      }),
+    }));
+
+    const provider = new CPCBDataProvider();
+    const result = await provider.getAirQuality(28.61, 77.23, 'Delhi');
+    expect(result).toBeNull();
+  });
+
+  it('returns null when no station matches the requested city instead of falling back to records[0]', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        records: [
+          { city: 'Mumbai', station: 'BKC', pollutant_id: 'PM2.5', pollutant_avg: '90' },
+        ],
+      }),
+    }));
+
+    const provider = new CPCBDataProvider();
+    const result = await provider.getAirQuality(28.61, 77.23, 'Delhi');
+    expect(result).toBeNull();
+  });
+
+  it('treats missing individual pollutant as null instead of fabricating 120/180', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        records: [
+          { city: 'Delhi', station: 'Anand Vihar', pollutant_id: 'PM2.5', pollutant_avg: '150' },
+        ],
+      }),
+    }));
+
+    const provider = new CPCBDataProvider();
+    const result = await provider.getAirQuality(28.61, 77.23, 'Delhi');
+    expect(result).not.toBeNull();
+    expect(result?.pm25).toBe(150);
+    expect(result?.pm10).toBeNull();
+    expect(result?.dataType).toBe('measured');
   });
 });

@@ -13,6 +13,7 @@ const mockSnapshot: AirSnapshot = {
   aqi: 418,
   category: 'Severe',
   dominantPollutant: 'PM2.5',
+  dataType: 'measured',
   source: 'CPCB',
   stationName: 'Anand Vihar',
   observedAt: new Date().toISOString(),

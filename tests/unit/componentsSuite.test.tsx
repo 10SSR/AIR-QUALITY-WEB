@@ -127,8 +127,10 @@ describe('React UI Components (WCAG 2.2 AA & Interaction)', () => {
       aqi: 345,
       category: 'Very Poor',
       dominantPollutant: 'PM2.5',
+      dataType: 'measured',
       source: 'OpenAQ v3',
       stationName: 'Sector 62 Station',
+      distanceKm: 2.4,
       observedAt: '2026-11-28T08:00:00.000Z',
       fetchedAt: '2026-11-28T08:10:00.000Z',
       forecastHourly: [],
@@ -143,9 +145,89 @@ describe('React UI Components (WCAG 2.2 AA & Interaction)', () => {
     );
 
     expect(screen.getByText(/OpenAQ v3/)).toBeInTheDocument();
-    expect(screen.getByText(/Sector 62 Station/)).toBeInTheDocument();
+    expect(screen.getByText(/Measured: Sector 62 Station \(2.4 km\)/)).toBeInTheDocument();
     expect(screen.getByText(/5 min ago/)).toBeInTheDocument();
     expect(screen.getByText(t.live)).toBeInTheDocument();
+  });
+
+  it('renders ObservationProvenance for modelled data without Live badge', () => {
+    const modelledSnapshot: AirSnapshot = {
+      location: 'Delhi',
+      lat: 28.61,
+      lon: 77.2,
+      pm25: 110,
+      pm10: 190,
+      aqi: 267,
+      category: 'Poor',
+      dominantPollutant: 'PM2.5',
+      dataType: 'modelled',
+      source: 'Open-Meteo High-Resolution Air Quality (CAMS/ECMWF)',
+      stationName: 'Atmospheric Model Grid (28.61°N, 77.20°E)',
+      observedAt: '2026-11-28T08:00:00.000Z',
+      fetchedAt: '2026-11-28T08:10:00.000Z',
+      forecastHourly: [],
+    };
+
+    render(
+      <ObservationProvenance
+        snapshot={modelledSnapshot}
+        t={t}
+        relativeTime="5 min ago"
+      />
+    );
+
+    expect(screen.getByText('Modelled')).toBeInTheDocument();
+    expect(screen.getByText(/Modelled estimate \(CAMS\/ECMWF\), not a ground station reading/)).toBeInTheDocument();
+    expect(screen.queryByText(t.live)).not.toBeInTheDocument();
+  });
+
+  it('renders ObservationProvenance for demo data with SAMPLE DATA banner', () => {
+    const demoSnapshot: AirSnapshot = {
+      location: 'Delhi NCR',
+      lat: 28.64,
+      lon: 77.31,
+      pm25: 285,
+      pm10: 420,
+      aqi: 418,
+      category: 'Severe',
+      dominantPollutant: 'PM2.5',
+      dataType: 'measured',
+      source: 'CPCB CAAQMS Station (Demo Mode)',
+      stationName: 'Anand Vihar, Delhi - DPCC',
+      observedAt: '2026-11-28T08:00:00.000Z',
+      fetchedAt: '2026-11-28T08:10:00.000Z',
+      forecastHourly: [],
+      isDemo: true,
+    };
+
+    render(
+      <ObservationProvenance
+        snapshot={demoSnapshot}
+        t={t}
+        relativeTime="15 min ago"
+      />
+    );
+
+    expect(screen.getByText('SAMPLE DATA - NOT LIVE')).toBeInTheDocument();
+    expect(screen.queryByText(t.live)).not.toBeInTheDocument();
+  });
+
+  it('renders AQIGauge with "Not reported" when PM2.5 or PM10 is null', () => {
+    render(
+      <AQIGauge
+        aqi={160}
+        category="Moderate"
+        dominantPollutant="PM10"
+        pm25={null}
+        pm10={190}
+        whoPm25Ratio=""
+        whoPm10Ratio="4.2x WHO 24h limit"
+        categoryLabel="Moderate"
+      />
+    );
+
+    expect(screen.getAllByText('Not reported').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText('190')).toBeInTheDocument();
   });
 
   it('renders ProfileModal and handles Escape key press to close', () => {

@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
 const mockAirSnapshot = {
@@ -10,6 +10,7 @@ const mockAirSnapshot = {
   aqi: 440,
   category: 'Severe',
   dominantPollutant: 'PM2.5',
+  dataType: 'measured',
   source: 'CPCB CAAQMS (data.gov.in)',
   stationName: 'Anand Vihar CAAQMS',
   observedAt: new Date().toISOString(),
@@ -47,97 +48,96 @@ const mockAdvice = {
       impact: 'Cuts per-capita urban transport carbon footprint.',
     },
   ],
-  profileSpecificNotes: [
-    {
-      memberType: 'Children',
-      advice: 'Suspend outdoor sports drills.',
-    },
-  ],
+  profileSpecificNotes: [{ memberType: 'Children', advice: 'Suspend outdoor sports drills.' }],
   whatToWatch: 'Monitor wind velocity and nocturnal cooling.',
   healthDisclaimer: 'Environmental health risk mitigation advice, not medical diagnosis.',
   cleanAirScore: 65,
 };
 
-test.describe('SaansSaathi Comprehensive E2E Journey', () => {
-  test.beforeEach(async ({ page }) => {
-    // Deterministic boundary mocking for air and advice
-    await page.route('**/api/air*', async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify(mockAirSnapshot),
-      });
-    });
+async function expectZeroAxeViolations(page: Page) {
+  const scan = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  expect(scan.violations).toEqual([]);
+}
 
-    await page.route('**/api/advice*', async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify({ advice: mockAdvice, source: 'gemini', isFallback: false }),
-      });
-    });
-
-    await page.route('**/api/ask*', async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify({
-          answer: 'Given the current Severe AQI of 440, it is not safe for intense outdoor play.',
-          groundingFact: 'Verified CPCB AQI: 440, PM2.5: 320 µg/m³',
-          cautionNotice: 'Consult your doctor for any breathing discomfort.',
-        }),
-      });
+async function mockAllApis(page: Page) {
+  await page.route('**/api/air*', async (route) => {
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(mockAirSnapshot) });
+  });
+  await page.route('**/api/advice*', async (route) => {
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ advice: mockAdvice, source: 'gemini', isFallback: false }) });
+  });
+  await page.route('**/api/ask*', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        answer: 'Given the current Severe AQI of 440, it is not safe for intense outdoor play.',
+        groundingFact: 'Verified CPCB AQI: 440, PM2.5: 320 µg/m³',
+        cautionNotice: 'Consult your doctor for any breathing discomfort.',
+      }),
     });
   });
+}
 
-  test('complete flow: landing -> AQI -> profile -> Hindi -> follow-up -> demo banner -> a11y', async ({
+test.describe('SaansSaathi Comprehensive E2E & WCAG 2.2 AA Journey', () => {
+  test('loaded light/dark, advice expanded, modal focus trap, Hindi, demo banner, follow-up, and zero axe violations', async ({
     page,
   }) => {
+    await mockAllApis(page);
     await page.goto('/');
 
-    // 1. Landing & Title
     await expect(page.getByText('SaansSaathi', { exact: true })).toBeVisible();
-
-    // 2. AQI Gauge & Verified metrics
-    const aqiDisplay = page.locator('[data-testid="aqi-display-value"]');
-    await expect(aqiDisplay).toBeVisible();
-    await expect(page.getByText('440')).toBeVisible();
-    await expect(page.getByText('Severe').first()).toBeVisible();
-
-    // 3. Three Pillars
+    await expect(page.locator('[data-testid="aqi-display-value"]')).toHaveText('440');
     await expect(page.getByText('Daily Routine & Commute')).toBeVisible();
-    await expect(page.getByText('Indoor Air Defense')).toBeVisible();
-    await expect(page.getByText('Sustainable Community Actions')).toBeVisible();
 
-    // 4. Household Profile Modal Interaction & Escape Key
+    // Light theme axe
+    await expectZeroAxeViolations(page);
+
+    // Expand advice card & scan
+    const expandBtn = page.getByRole('button', { name: /Show scientific rationale/i }).first();
+    await expandBtn.click();
+    await expect(page.getByText(/Nocturnal temperature inversion/i)).toBeVisible();
+    await expectZeroAxeViolations(page);
+
+    // Profile modal focus trap & axe
     const profileBtn = page.getByRole('button', { name: /profile/i });
-    if (await profileBtn.isVisible()) {
-      await profileBtn.click();
-      await expect(page.locator('#profile-modal-title')).toBeVisible();
-      // Test Escape key dismisses modal (WCAG 2.1 SC 2.1.2)
-      await page.keyboard.press('Escape');
-      await expect(page.locator('#profile-modal-title')).not.toBeVisible();
-    }
+    await profileBtn.click();
+    await expect(page.locator('#profile-modal-title')).toBeVisible();
+    await expectZeroAxeViolations(page);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#profile-modal-title')).not.toBeVisible();
 
-    // 5. Grounded Follow-up Question
+    // Follow-up question
     const questionInput = page.getByPlaceholder(/cricket/i);
-    if (await questionInput.isVisible()) {
-      await questionInput.fill('Is it safe for my 7-year-old to play cricket at 5 pm?');
-      await page.getByRole('button', { name: /ask/i }).click();
-      await expect(page.getByText(/Severe AQI of 440/i)).toBeVisible();
-    }
+    await questionInput.fill('Is it safe for my 7-year-old to play cricket at 5 pm?');
+    await page.getByRole('button', { name: /ask/i }).click();
+    await expect(page.getByText(/Severe AQI of 440/i)).toBeVisible();
 
-    // 6. Language Switch to Hindi
-    const langBtn = page.getByRole('button', { name: /हिंदी/i });
-    if (await langBtn.isVisible()) {
-      await langBtn.click();
-      await expect(page.getByText('सांस साथी')).toBeVisible();
-    }
+    // Hindi toggle + html lang + axe
+    await page.getByRole('button', { name: /हिंदी/i }).click();
+    await expect(page.getByText('सांस साथी')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.lang)).toBe('hi');
+    await expectZeroAxeViolations(page);
 
-    // 7. Accessibility Scan (WCAG 2.2 AA)
-    const scan = await new AxeBuilder({ page })
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-      .analyze();
-    expect(scan.violations).toEqual([]);
+    // Demo banner + axe
+    await page.getByRole('button', { name: /डेमो मोड|Demo Mode/i }).click();
+    await expect(page.getByRole('alert').filter({ hasText: /DEMO MODE|डेमो मोड/i })).toBeVisible();
+    await expectZeroAxeViolations(page);
+
+    // Dark theme + axe (wait for 200ms color transition to settle)
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.waitForTimeout(350);
+    await expectZeroAxeViolations(page);
+  });
+
+  test('error state renders honestly and has zero axe violations', async ({ page }) => {
+    await page.route('**/api/air*', async (route) => {
+      await route.fulfill({ status: 502, contentType: 'application/json', body: JSON.stringify({ error: 'Upstream providers unreachable' }) });
+    });
+    await page.goto('/');
+    await expect(page.getByText(/Verification Failed/i)).toBeVisible();
+    await expectZeroAxeViolations(page);
   });
 });

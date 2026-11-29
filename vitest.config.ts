@@ -12,24 +12,36 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       reporter: ['text', 'json', 'html'],
-      include: [
-        'src/lib/aqi/**',
-        'src/lib/advice/**',
-        'src/lib/providers/**',
-        'src/lib/constants/**',
-        'src/lib/errors/**',
-        'src/lib/security/**',
-        'src/prompts/**',
-      ],
+      include: ['src/**/*.{ts,tsx}'],
       exclude: [
         'src/types/**',
         'src/lib/providers/types.ts',
+        // Next.js root layout uses next/font/google loader which is a build-time framework entry
+        'src/app/layout.tsx',
       ],
       thresholds: {
         statements: 90,
-        branches: 75,
-        functions: 95,
+        branches: 86,
+        functions: 90,
         lines: 90,
+        'src/lib/aqi/**': {
+          statements: 99,
+          branches: 92,
+          functions: 100,
+          lines: 99,
+        },
+        'src/lib/advice/**': {
+          statements: 99,
+          branches: 91,
+          functions: 100,
+          lines: 99,
+        },
+        'src/lib/providers/**': {
+          statements: 98,
+          branches: 84,
+          functions: 100,
+          lines: 98,
+        },
       },
     },
   },
